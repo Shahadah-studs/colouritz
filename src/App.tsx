@@ -51,14 +51,16 @@ export default function App() {
   return (
     <div className="app-wrapper">
       <header className="hero-header">
-        <div className="brand-badge">🌿 Printable Coloring Studio</div>
+        <div className="brand-badge"><svg xmlns="http://w3.org" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ccff00" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2M8.5 2h7M7 16h10"/>
+</svg> Printable Coloring Studio</div>
         <h1>ColourItz</h1>
-        <p>Pick a woodland sheet, open it up, and print it for free.</p>
+        <p>Pick a coloring sheet, open it up, and print it for free.</p>
 
         <div className="search-bar">
           <input
             type="text"
-            placeholder="Search coloring pages (e.g., Fox, Owl)..."
+            placeholder="Search coloring pages (e.g. cars)"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
