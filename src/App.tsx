@@ -3,7 +3,7 @@ import { ColoringPage, GitHubFile } from './types';
 import './App.css';
 
 // Replace 'your-username' with your actual GitHub username
-const GITHUB_USERNAME = 'Shahadah-studs';
+const GITHUB_USERNAME = 'shahadah-studs';
 const GITHUB_REPO = 'colouritz';
 const PDF_FOLDER = 'pdf';
 
