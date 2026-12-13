@@ -1,64 +1,38 @@
-import { useEffect, useState } from 'react';
-import { ColoringPage, GitHubFile } from './types';
+import { useState } from 'react';
 import './App.css';
 
-const GITHUB_USERNAME = 'Shahadah-studs';
-const GITHUB_REPO = 'colouritz';
-const PDF_FOLDER = 'pdf';
+interface ColoringPage {
+  id: string;
+  title: string;
+  pdfUrl: string;
+}
 
-export default function App() {
-  const [pages, setPages] = useState<ColoringPage[]>([]);
-  const [selectedPage, setSelectedPage] = useState<ColoringPage | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+// Automatically imports every .pdf inside the root pdf/ folder
+const pdfModules = import.meta.glob('../pdf/*.pdf', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
 
-  useEffect(() => {
-    async function fetchPdfsFromGitHub() {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const apiUrl = `https://github.com{GITHUB_USERNAME}/${GITHUB_REPO}/contents/${PDF_FOLDER}`;
-        const response = await fetch(apiUrl);
-
-        if (!response.ok) {
-          throw new Error(
-            `GitHub responded with ${response.status}. Double-check that your repo is named "${GITHUB_REPO}", is public, and has a "${PDF_FOLDER}/" folder.`
-          );
-        }
-
-        const files: GitHubFile[] = await response.json();
-
-        const pdfItems: ColoringPage[] = files
-          .filter(
-            (file) =>
-              file.type === 'file' && file.name.toLowerCase().endsWith('.pdf')
-          )
-          .map((file) => ({
-            id: file.sha,
-            fileName: file.name,
-            title: formatFileName(file.name),
-            pdfUrl: `https://jsdelivr.net{GITHUB_USERNAME}/${GITHUB_REPO}@main/${file.path}`,
-          }));
-
-        setPages(pdfItems);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load pages.');
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchPdfsFromGitHub();
-  }, []);
-
-  function formatFileName(name: string): string {
-    return name
+const initialPages: ColoringPage[] = Object.entries(pdfModules).map(
+  ([path, url]) => {
+    const fileName = path.split('/').pop() || 'Coloring Page';
+    const title = fileName
       .replace(/\.pdf$/i, '')
       .replace(/[-_]+/g, ' ')
       .replace(/\b\w/g, (char) => char.toUpperCase());
+
+    return {
+      id: path,
+      title,
+      pdfUrl: url,
+    };
   }
+);
+
+export default function App() {
+  const [selectedPage, setSelectedPage] = useState<ColoringPage | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   function handlePrint(pdfUrl: string) {
     const printWindow = window.open(pdfUrl, '_blank');
@@ -70,7 +44,7 @@ export default function App() {
     }
   }
 
-  const filteredPages = pages.filter((page) =>
+  const filteredPages = initialPages.filter((page) =>
     page.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -92,17 +66,10 @@ export default function App() {
       </header>
 
       <main className="gallery-container">
-        {loading && <p className="status-msg">Gathering pages from the forest...</p>}
-
-        {error && (
-          <div className="error-box">
-            <p>{error}</p>
-          </div>
-        )}
-
-        {!loading && !error && filteredPages.length === 0 && (
+        {filteredPages.length === 0 && (
           <p className="status-msg">
-            No coloring pages found. Upload a <code>.pdf</code> to your <code>pdf/</code> folder!
+            No coloring pages found. Upload a <code>.pdf</code> to your{' '}
+            <code>pdf/</code> folder!
           </p>
         )}
 
