@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { ColoringPage, GitHubFile } from './types';
 import './App.css';
 
-// Replace 'your-username' with your actual GitHub username
-const GITHUB_USERNAME = 'shahadah-studs';
+const GITHUB_USERNAME = 'Shahadah-studs';
 const GITHUB_REPO = 'colouritz';
 const PDF_FOLDER = 'pdf';
 
@@ -18,12 +17,14 @@ export default function App() {
     async function fetchPdfsFromGitHub() {
       try {
         setLoading(true);
+        setError(null);
+
         const apiUrl = `https://github.com{GITHUB_USERNAME}/${GITHUB_REPO}/contents/${PDF_FOLDER}`;
         const response = await fetch(apiUrl);
 
         if (!response.ok) {
           throw new Error(
-            'Could not load the pdf/ folder. Make sure your repo is public and the pdf/ folder exists.'
+            `GitHub responded with ${response.status}. Double-check that your repo is named "${GITHUB_REPO}", is public, and has a "${PDF_FOLDER}/" folder.`
           );
         }
 
@@ -78,7 +79,7 @@ export default function App() {
       <header className="hero-header">
         <div className="brand-badge">🌿 Printable Coloring Studio</div>
         <h1>ColourItz</h1>
-        <p>Pick a coloring sheet, open it up, and print it for free.</p>
+        <p>Pick a woodland sheet, open it up, and print it for free.</p>
 
         <div className="search-bar">
           <input
@@ -96,9 +97,6 @@ export default function App() {
         {error && (
           <div className="error-box">
             <p>{error}</p>
-            <small>
-              Tip: Update <code>GITHUB_USERNAME</code> in <code>src/App.tsx</code> and add a PDF to <code>pdf/</code>.
-            </small>
           </div>
         )}
 
